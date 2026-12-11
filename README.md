@@ -41,4 +41,4 @@ See some screenshots of it!
 
 Here's a live video of me going through all pages.
 
-<video controls src="20261211-2243-36.2826193.mp4" title="Title"></video>
+<video controls src="demo.webm" title="Title"></video>
