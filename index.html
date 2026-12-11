@@ -29,7 +29,7 @@
         display: grid;
         grid-template-columns: repeat(2, 16px);
         grid-template-rows: repeat(2, 16px);
-        width: 64px;
+        width: 32px;
         aspect-ratio: 1/1;
       }
       h1 {
@@ -46,11 +46,8 @@
         background-color: black;
         width: 224px;
         padding: 25px;
-        scale: 0.75;
-      }
-
-      #maindiv {
-        transform: translate(0, -25%);
+        scale: 0.7;
+        transform: translate(0, -26%);
       }
 
       .tl,
@@ -88,7 +85,8 @@
       h4,
       h5,
       h6,
-      p {
+      p,
+      label {
         font-family:
           system-ui,
           -apple-system,
@@ -132,12 +130,154 @@
       body {
         margin: 0px;
       }
+
+      .page {
+        display: none !important;
+      }
+
+      #p1radio:checked ~ .p1 {
+        display: grid !important;
+      }
+      #p2radio:checked ~ .p2 {
+        display: block !important;
+      }
+      #p3radio:checked ~ .p3 {
+        display: block !important;
+      }
+      #p4radio:checked ~ .p4 {
+        display: block !important;
+      }
+
+      .radio {
+        display: none;
+      }
+
+      label {
+        color: white;
+        margin-top: 10px;
+        margin-bottom: 10px;
+      }
+
+      body {
+        background-color: black;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        height: 100vh;
+      }
+      #customizing-div {
+        margin-bottom: 50px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 10px;
+      }
+      input,
+      button {
+        position: relative;
+
+        border-radius: 15px;
+        border: 0px solid black;
+        transition: 0.2s all;
+        color: black !important;
+        z-index: 2;
+        -webkit-text-fill-color: black;
+      }
+      input {
+        background: transparent;
+      }
+      button {
+        background-color: lightblue;
+      }
+      input:hover,
+      button:hover {
+        scale: 1.1;
+      }
+      input:focus {
+        outline: none;
+      }
+      .input-wrapper {
+        position: relative;
+        isolation: isolate;
+      }
+
+      .background {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        border-radius: 15px;
+        transition: 0.2s all;
+        background-color: skyblue;
+      }
+
+      input:hover ~ .background::after {
+        background-color: rgba(255, 255, 255, 0.2);
+      }
+      input:focus ~ .background::after {
+        background-color: rgba(255, 255, 255, 0.4);
+      }
+
+      input:hover ~ .background {
+        scale: 1.1;
+      }
+
+      .background::after {
+        inset: 0;
+        border-radius: 15px;
+        content: "";
+        margin: 0px;
+        transition: 0.2s all;
+        background-color: rgba(0, 0, 0, 0);
+        z-index: 1;
+        pointer-events: none;
+        position: absolute;
+      }
     </style>
   </head>
   <body>
-    <div id="preview">
-      <div id="titlecard-container"></div>
+    <div id="customizing-div">
+      <div>
+        <label for="name">Your name:&nbsp;&nbsp;</label>
+        <div class="input-wrapper">
+          <input id="name" placeholder="John Doe" />
+
+          <div class="background"></div>
+        </div>
+      </div>
+      <div>
+        <label for="skills">Your skills:&nbsp;&nbsp;</label>
+        <div class="input-wrapper">
+          <input id="skills" placeholder="Blender and VFX" />
+
+          <div class="background"></div>
+        </div>
+      </div>
+      <div>
+        <label for="goal">Your crossroads goal:&nbsp;&nbsp;</label>
+        <div class="input-wrapper">
+          <input id="goal" placeholder="Going on the train ride!" />
+
+          <div class="background"></div>
+        </div>
+      </div>
+      <div>
+        <label for="about">About you:&nbsp;&nbsp;</label>
+        <div class="input-wrapper">
+          <input id="about" placeholder="I'm 16!" />
+
+          <div class="background"></div>
+        </div>
+      </div>
+      <button onclick="generatePreview()">Generate!</button>
     </div>
+    <div id="preview"></div>
+    <button onclick="exportAll()">Export HTML & CSS</button>
+
     <script>
       function get(el) {
         return document.getElementById(el);
@@ -145,9 +285,32 @@
       function make(el) {
         return document.createElement(el);
       }
-      function generateTemplate({ name, skills, crossroadsGoal, about = null }) {
-        const titleContainer = get("titlecard-container");
-        titleContainer.innerHTML = "";
+      function generateTemplate({ name, skills, about, crossroadsGoal }) {
+        const mainDiv = make("div");
+
+        const p1radio = make("input");
+        const p2radio = make("input");
+        const p3radio = make("input");
+        const p4radio = make("input");
+
+        p1radio.setAttribute("checked", "");
+
+        p1radio.id = "p1radio";
+        p2radio.id = "p2radio";
+        p3radio.id = "p3radio";
+        p4radio.id = "p4radio";
+
+        for (const r of [p1radio, p2radio, p3radio, p4radio]) {
+          r.type = "radio";
+          r.name = "page";
+          r.classList.add("radio");
+        }
+
+        p1radio.checked = true;
+        mainDiv.append(p1radio, p2radio, p3radio, p4radio);
+
+        const titleContainer = make("div");
+        titleContainer.id = "titlecard-container";
         // css variable is loaded in from the <style> tag
         const rows = 5;
         const cols = 7;
@@ -175,21 +338,35 @@
           //dot.style.backgroundColor = `hsl(${(((i % 11) + (i - (i % 11)) / 11) / 22) * 360}, 70%, 50%)`;
           dot.style.backgroundColor = `hsl(${((i % cols) / cols) * (360 - 64)}, 70%, 50%)`;
 
+          const offset = 4;
+
           if (
-            i >= Math.floor(Math.floor(rows / 2) * cols + 4 - Math.ceil(name.length / lettersPerSection) / 2) &&
-            i < Math.floor(Math.floor(rows / 2) * cols + 4 + Math.ceil(name.length / lettersPerSection) / 2)
+            i >= Math.floor(Math.floor(rows / 2) * cols + offset - Math.ceil(name.length / lettersPerSection) / 2) &&
+            i < Math.floor(Math.floor(rows / 2) * cols + offset + Math.ceil(name.length / lettersPerSection) / 2)
           ) {
-            dot = make("h1");
-            dot.textContent = name.slice(
-              (i - Math.floor(Math.floor(rows / 2) * cols + 4 - Math.ceil(name.length / lettersPerSection) / 2)) * lettersPerSection,
-              (i - Math.floor(Math.floor(rows / 2) * cols + 4 - Math.ceil(name.length / lettersPerSection) / 2)) * lettersPerSection + lettersPerSection,
+            const tx = name.slice(
+              (i - Math.floor(Math.floor(rows / 2) * cols + offset - Math.ceil(name.length / lettersPerSection) / 2)) * lettersPerSection,
+              (i - Math.floor(Math.floor(rows / 2) * cols + offset - Math.ceil(name.length / lettersPerSection) / 2)) * lettersPerSection + lettersPerSection,
             );
-            dot.classList.add("dot");
+            console.log(tx.trim() === "");
+            if (true || tx.trim() !== "") {
+              dot = make("h1");
+              dot.textContent = tx;
+              dot.classList.add("dot");
+            }
           }
 
           dotEl.append(dot);
           titleContainer.append(dotEl);
         }
+
+        function makeArrow(f, dir) {
+          const arrow = make("label");
+          arrow.htmlFor = f;
+          arrow.textContent = dir === ">" ? "Next Page" : "Previous Page";
+          return arrow;
+        }
+
         const skillsHeader = make("h5");
         skillsHeader.textContent = "Skills ------";
         const skillsContainer = make("h4");
@@ -199,6 +376,7 @@
         goalsHeader.textContent = "Crossroads Goals ------";
         const goalsContainer = make("h5");
         goalsContainer.classList.add("non-info-header-h5");
+        console.log(crossroadsGoal);
         goalsContainer.textContent = crossroadsGoal;
 
         const aboutHeader = make("h5");
@@ -208,45 +386,70 @@
           aboutContainer.textContent = about;
         }
 
-        const scrollHeader = make("h5");
-        scrollHeader.textContent = "Scroll Down!";
-        const scrollDiv = make("div");
-        scrollDiv.append(scrollHeader);
-        scrollDiv.classList.add("info-div");
+        const mainTitleContainer = make("div");
+        mainTitleContainer.append(titleContainer, makeArrow("p2radio", ">"));
 
         const skillsDiv = make("div");
         skillsDiv.append(skillsHeader, skillsContainer);
         skillsDiv.classList.add("info-div");
         skillsContainer.classList.add("info-container");
 
+        const mainSkillsDiv = make("div");
+        mainSkillsDiv.append(makeArrow("p1radio", "<"), skillsDiv, makeArrow("p3radio", ">"));
+
         const goalsDiv = make("div");
         goalsDiv.append(goalsHeader, goalsContainer);
         goalsDiv.classList.add("info-div");
         goalsContainer.classList.add("info-container");
+
+        const mainGoalsDiv = make("div");
+        mainGoalsDiv.append(makeArrow("p2radio", "<"), goalsDiv, about ? makeArrow("p4radio", ">") : "");
 
         const aboutDiv = make("div");
         aboutDiv.append(aboutHeader, aboutContainer);
         aboutDiv.classList.add("info-div");
         aboutContainer.classList.add("info-container");
 
-        const mainDiv = make("div");
-        mainDiv.append(scrollDiv, titleContainer, skillsDiv, goalsDiv, aboutDiv);
+        const mainAboutDiv = make("div");
+        mainAboutDiv.append(about ? makeArrow("p3radio", "<") : "", aboutDiv);
+
+        mainTitleContainer.classList.add("page", "p1");
+        mainSkillsDiv.classList.add("page", "p2");
+        mainGoalsDiv.classList.add("page", "p3");
+        mainAboutDiv.classList.add("page", "p4");
+
+        mainDiv.append(mainTitleContainer, mainSkillsDiv, mainGoalsDiv, mainAboutDiv);
 
         mainDiv.id = "maindiv";
         return mainDiv;
       }
 
-      function generatePreview(name, skills, goal, about) {
+      function generatePreview(name = get("name").value, skills = get("skills").value, crossroadsGoal = get("goal").value, about = get("about").value || null) {
+        console.log("asdf", name, skills, crossroadsGoal, about);
         name = name.replaceAll(" ", "   ");
-        get("preview").append(generateTemplate({ name, skills, crossroadsGoal: goal, about }));
+        get("preview").innerHTML = "";
+        get("preview").append(generateTemplate({ name, skills, crossroadsGoal, about }));
       }
 
       function exportAll() {
-        let html = `<style>${get("styling").innerHTML}</style><div id="background"><div id="preview">${get("preview").innerHTML}</div></div>`;
-        return html.replaceAll("\n", "");
+        generatePreview();
+        let html =
+          `<style>${get("styling").innerHTML + "#preview { transform: translate(0, 10%); scale: 0.6; }"}</style><div id="background"><div id="preview">${get("preview").innerHTML}</div></div>`.replaceAll(
+            "\n",
+            "",
+          );
+        console.log(html);
+        // this is from AI
+        const blob = new Blob([html], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "crossroads-custom-profile.html";
+        link.click();
+        URL.revokeObjectURL(url);
       }
 
-      generatePreview("Sahil", "3D printing, Frontend Design", "Getting my Dream 3D printer!", "I'm a tough guy");
+      generatePreview("John Doe", "Blender and VFX", "Going on the train ride!", "I'm 16!");
     </script>
   </body>
 </html>
