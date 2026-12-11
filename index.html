@@ -2,6 +2,251 @@
 <html>
   <head>
     <title>Crossroads Profile Builder</title>
+    <style id="styling">
+      #background {
+        background-color: black;
+      }
+      #titlecard-container {
+        display: grid;
+        grid-template-columns: repeat(7, 32px);
+        grid-template-rows: repeat(5, 32px);
+      }
+      .dot {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        pointer-events: none;
+        transition: transform 0.8s ease-out;
+      }
+      .dotColoring {
+        background-color: white;
+      }
+      .dotContainer {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, 16px);
+        grid-template-rows: repeat(2, 16px);
+        width: 64px;
+        aspect-ratio: 1/1;
+      }
+      h1 {
+        inset: 0;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        color: white;
+        color: white;
+      }
+      #preview {
+        background-color: black;
+        width: 224px;
+        padding: 25px;
+        scale: 0.75;
+      }
+
+      #maindiv {
+        transform: translate(0, -25%);
+      }
+
+      .tl,
+      .tr,
+      .bl,
+      .br {
+        --size: 16px;
+        width: var(--size);
+        height: var(--size);
+      }
+
+      .tl:hover ~ .dot {
+        transform: translate(12px, 12px);
+        transition: transform 0.15s ease-out;
+      }
+
+      .tr:hover ~ .dot {
+        transform: translate(-12px, 12px);
+        transition: transform 0.15s ease-out;
+      }
+
+      .bl:hover ~ .dot {
+        transform: translate(12px, -12px);
+        transition: transform 0.15s ease-out;
+      }
+
+      .br:hover ~ .dot {
+        transform: translate(-12px, -12px);
+        transition: transform 0.15s ease-out;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      p {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        line-height: 1.6;
+      }
+
+      .info-div {
+        border-radius: 10px;
+        background-color: skyblue;
+        padding: 10px;
+        margin: 15px;
+        transition: 0.2s all;
+      }
+
+      .info-div:hover {
+        scale: 1.05;
+      }
+
+      h5 {
+        margin: 2px;
+        color: white;
+      }
+
+      .info-container {
+        margin: 2px;
+      }
+
+      h2,
+      h3,
+      h4,
+      h6,
+      .non-info-header-h5,
+      p {
+        color: black;
+      }
+
+      body {
+        margin: 0px;
+      }
+    </style>
   </head>
-  <body></body>
+  <body>
+    <div id="preview">
+      <div id="titlecard-container"></div>
+    </div>
+    <script>
+      function get(el) {
+        return document.getElementById(el);
+      }
+      function make(el) {
+        return document.createElement(el);
+      }
+      function generateTemplate({ name, skills, crossroadsGoal, about = null }) {
+        const titleContainer = get("titlecard-container");
+        titleContainer.innerHTML = "";
+        // css variable is loaded in from the <style> tag
+        const rows = 5;
+        const cols = 7;
+        const lettersPerSection =
+          name.length <= cols ? 1
+          : name.length <= cols * 2 ? 2
+          : 3;
+
+        for (let i = 0; i < rows * cols; i++) {
+          const dotEl = document.createElement("div");
+          dotEl.classList.add("dotContainer");
+
+          const tl = make("div");
+          tl.classList.add("tl");
+          const tr = make("div");
+          tr.classList.add("tr");
+          const bl = make("div");
+          bl.classList.add("bl");
+          const br = make("div");
+          br.classList.add("br");
+          dotEl.append(tl, tr, bl, br);
+
+          let dot = make("div");
+          dot.classList.add("dot");
+          //dot.style.backgroundColor = `hsl(${(((i % 11) + (i - (i % 11)) / 11) / 22) * 360}, 70%, 50%)`;
+          dot.style.backgroundColor = `hsl(${((i % cols) / cols) * (360 - 64)}, 70%, 50%)`;
+
+          if (
+            i >= Math.floor(Math.floor(rows / 2) * cols + 4 - Math.ceil(name.length / lettersPerSection) / 2) &&
+            i < Math.floor(Math.floor(rows / 2) * cols + 4 + Math.ceil(name.length / lettersPerSection) / 2)
+          ) {
+            dot = make("h1");
+            dot.textContent = name.slice(
+              (i - Math.floor(Math.floor(rows / 2) * cols + 4 - Math.ceil(name.length / lettersPerSection) / 2)) * lettersPerSection,
+              (i - Math.floor(Math.floor(rows / 2) * cols + 4 - Math.ceil(name.length / lettersPerSection) / 2)) * lettersPerSection + lettersPerSection,
+            );
+            dot.classList.add("dot");
+          }
+
+          dotEl.append(dot);
+          titleContainer.append(dotEl);
+        }
+        const skillsHeader = make("h5");
+        skillsHeader.textContent = "Skills ------";
+        const skillsContainer = make("h4");
+        skillsContainer.textContent = skills;
+
+        const goalsHeader = make("h5");
+        goalsHeader.textContent = "Crossroads Goals ------";
+        const goalsContainer = make("h5");
+        goalsContainer.classList.add("non-info-header-h5");
+        goalsContainer.textContent = crossroadsGoal;
+
+        const aboutHeader = make("h5");
+        const aboutContainer = make("p");
+        if (about) {
+          aboutHeader.textContent = "About Me ------";
+          aboutContainer.textContent = about;
+        }
+
+        const scrollHeader = make("h5");
+        scrollHeader.textContent = "Scroll Down!";
+        const scrollDiv = make("div");
+        scrollDiv.append(scrollHeader);
+        scrollDiv.classList.add("info-div");
+
+        const skillsDiv = make("div");
+        skillsDiv.append(skillsHeader, skillsContainer);
+        skillsDiv.classList.add("info-div");
+        skillsContainer.classList.add("info-container");
+
+        const goalsDiv = make("div");
+        goalsDiv.append(goalsHeader, goalsContainer);
+        goalsDiv.classList.add("info-div");
+        goalsContainer.classList.add("info-container");
+
+        const aboutDiv = make("div");
+        aboutDiv.append(aboutHeader, aboutContainer);
+        aboutDiv.classList.add("info-div");
+        aboutContainer.classList.add("info-container");
+
+        const mainDiv = make("div");
+        mainDiv.append(scrollDiv, titleContainer, skillsDiv, goalsDiv, aboutDiv);
+
+        mainDiv.id = "maindiv";
+        return mainDiv;
+      }
+
+      function generatePreview(name, skills, goal, about) {
+        name = name.replaceAll(" ", "   ");
+        get("preview").append(generateTemplate({ name, skills, crossroadsGoal: goal, about }));
+      }
+
+      function exportAll() {
+        let html = `<style>${get("styling").innerHTML}</style><div id="background"><div id="preview">${get("preview").innerHTML}</div></div>`;
+        return html.replaceAll("\n", "");
+      }
+
+      generatePreview("Sahil", "3D printing, Frontend Design", "Getting my Dream 3D printer!", "I'm a tough guy");
+    </script>
+  </body>
 </html>
