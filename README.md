@@ -42,3 +42,11 @@ See some screenshots of it!
 Here's a live video of me going through all pages.
 
 ![Title](./demo.webp)
+
+## AI Disclaimer:
+
+I wrote ~90% of the code myself, and used AI for these things:
+
+- Debugging, especially with some of the styling.
+
+- Concepts: I didn't know how to make multiple pages in HTML and CSS only. I asked AI to explain it to me, then implemented it myself, using AI to debug it if necessary, since I didn't fully understand the idea. Same for making the title page interactive.
