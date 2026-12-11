@@ -41,4 +41,4 @@ See some screenshots of it!
 
 Here's a live video of me going through all pages.
 
-<video controls src="demo.webm" title="Title"></video>
+![Title](./demo.webp)
